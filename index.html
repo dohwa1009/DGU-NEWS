@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>모험가의 하루</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Gowun+Dodum&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #fbbf24;
+      --primary-dark: #f59e0b;
+      --accent: #38bdf8;
+      --bg: linear-gradient(135deg, #0f172a, #1e293b 40%, #0f172a 100%);
+      --card-bg: rgba(15, 23, 42, 0.82);
+      --text-main: #f8fafc;
+      --text-muted: #cbd5f5;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Gowun Dodum', sans-serif;
+      background: var(--bg);
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 20px;
+    }
+
+    .app {
+      width: min(1100px, 100%);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 24px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: 20px;
+      padding: 28px;
+      box-shadow: 0 18px 40px rgba(8, 24, 68, 0.35);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      background: linear-gradient(140deg, rgba(59, 130, 246, 0.18), rgba(244, 114, 182, 0.08));
+      mix-blend-mode: screen;
+      opacity: 0.6;
+    }
+
+    .card h2 {
+      font-family: 'Do Hyeon', sans-serif;
+      font-size: 26px;
+      letter-spacing: 1px;
+      margin: 0 0 18px;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .card h2 span {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: rgba(56, 189, 248, 0.3);
+      color: var(--text-main);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .stat {
+      background: rgba(15, 23, 42, 0.8);
+      padding: 16px;
+      border-radius: 16px;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      text-align: center;
+      position: relative;
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 15px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .stat span {
+      font-size: 26px;
+      font-family: 'Do Hyeon', sans-serif;
+      letter-spacing: 1px;
+    }
+
+    .xp-bar {
+      height: 16px;
+      background: rgba(226, 232, 240, 0.18);
+      border-radius: 999px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .xp-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--primary));
+      border-radius: inherit;
+      transition: width 0.4s ease;
+    }
+
+    .xp-info {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 8px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: 12px;
+    }
+
+    li {
+      background: rgba(15, 23, 42, 0.72);
+      padding: 16px;
+      border-radius: 14px;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    li:hover {
+      transform: translateY(-2px);
+      border-color: rgba(248, 250, 252, 0.35);
+    }
+
+    li.completed {
+      opacity: 0.45;
+      text-decoration: line-through;
+    }
+
+    button {
+      background: linear-gradient(120deg, var(--primary), var(--primary-dark));
+      border: none;
+      color: #0f172a;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: 'Gowun Dodum', sans-serif;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      box-shadow: 0 8px 18px rgba(251, 191, 36, 0.35);
+    }
+
+    button:hover {
+      transform: translateY(-1px) scale(1.01);
+      box-shadow: 0 12px 26px rgba(251, 191, 36, 0.4);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
+      transform: none;
+    }
+
+    .reward {
+      font-size: 14px;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    .shop-grid,
+    .quest-grid {
+      display: grid;
+      gap: 14px;
+    }
+
+    .quest-grid {
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    }
+
+    .shop-item {
+      display: grid;
+      gap: 8px;
+    }
+
+    .shop-item strong {
+      font-family: 'Do Hyeon', sans-serif;
+      letter-spacing: 0.5px;
+      font-size: 18px;
+    }
+
+    .shop-item p {
+      margin: 0;
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    .event-log {
+      height: 180px;
+      overflow-y: auto;
+      padding-right: 6px;
+      display: grid;
+      gap: 12px;
+      scrollbar-width: thin;
+    }
+
+    .event-entry {
+      background: rgba(15, 23, 42, 0.72);
+      border-radius: 12px;
+      padding: 12px 14px;
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .event-entry strong {
+      color: var(--primary);
+    }
+
+    .empty-state {
+      text-align: center;
+      color: rgba(226, 232, 240, 0.55);
+      font-size: 14px;
+      padding: 30px 0;
+    }
+
+    @media (max-width: 768px) {
+      body {
+        padding: 24px 14px;
+      }
+
+      .card {
+        padding: 22px;
+      }
+
+      .quest-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="app">
+    <section class="card" id="status-card">
+      <h2><span>🎯</span>오늘의 모험 진행 상황</h2>
+      <div class="stats-grid">
+        <div class="stat">
+          <strong>레벨</strong>
+          <span id="level">1</span>
+        </div>
+        <div class="stat">
+          <strong>경험치</strong>
+          <span id="xp">0</span>
+        </div>
+        <div class="stat">
+          <strong>다음 레벨까지</strong>
+          <span id="xp-to-next">100</span>
+        </div>
+        <div class="stat">
+          <strong>골드</strong>
+          <span id="gold">0</span>
+        </div>
+      </div>
+      <div class="xp-bar">
+        <div class="xp-bar-fill" id="xp-bar" style="width: 0%"></div>
+      </div>
+      <div class="xp-info">
+        <span id="xp-progress">0 / 100 EXP</span>
+        <span id="daily-boost">오늘의 기세 x1.0</span>
+      </div>
+    </section>
+
+    <section class="card" id="daily-card">
+      <h2><span>🗓</span>루틴 퀘스트</h2>
+      <ul id="daily-list"></ul>
+      <div class="empty-state" id="daily-empty" hidden>오늘의 루틴을 모두 완료했습니다! ✨</div>
+    </section>
+
+    <section class="card" id="quest-card">
+      <h2><span>🚀</span>주간 미션</h2>
+      <div class="quest-grid" id="quest-list"></div>
+    </section>
+
+    <section class="card" id="shop-card">
+      <h2><span>🏪</span>동기부여 상점</h2>
+      <div class="shop-grid" id="shop-list"></div>
+    </section>
+
+    <section class="card" id="event-card">
+      <h2><span>🎲</span>이벤트 로그</h2>
+      <div class="event-log" id="event-log">
+        <div class="empty-state">첫 이벤트를 기다리고 있어요! 랜덤 모험을 시도해보세요.</div>
+      </div>
+      <div style="margin-top: 20px; display: flex; gap: 12px; flex-wrap: wrap;">
+        <button id="event-button">랜덤 모험 떠나기</button>
+        <button id="reset-button" style="background: rgba(226,232,240,0.15); color: var(--text-main); box-shadow: none;">초기화</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const state = {
+      level: 1,
+      xp: 0,
+      gold: 0,
+      xpForNext: 100,
+      dailyBoost: 1,
+      completedDaily: new Set(),
+      completedQuest: new Set(),
+      inventory: new Set()
+    };
+
+    const dailyMissions = [
+      { id: 'morning-plan', title: '아침 루틴 점검', description: '오늘의 할 일을 5분 동안 정리해요.', xp: 20, gold: 12 },
+      { id: 'focus-session', title: '집중 세션 1회', description: '25분 집중 타이머를 켜고 몰입하기!', xp: 35, gold: 18 },
+      { id: 'health-break', title: '건강 회복', description: '스트레칭·물 마시기·짧은 산책 중 하나 완료.', xp: 25, gold: 15 },
+      { id: 'evening-review', title: '저녁 회고', description: '오늘 한 일을 기록하고 내일을 준비해요.', xp: 30, gold: 16 }
+    ];
+
+    const weeklyQuests = [
+      { id: 'big-goal', title: '핵심 목표 몰입', detail: '이번 주 핵심 프로젝트에 2시간 이상 집중.', xp: 120, gold: 80 },
+      { id: 'learning', title: '배움의 시간', detail: '새로운 지식이나 기술을 학습하고 기록.', xp: 90, gold: 60 },
+      { id: 'social', title: '응원 전파', detail: '동료나 친구에게 응원 메시지 보내기.', xp: 60, gold: 45 }
+    ];
+
+    const shopItems = [
+      { id: 'rest-pass', name: '휴식권', desc: '마음 편히 휴식할 자유 시간 30분!', cost: 70, effect: '마음이 편안해졌어요. 다음 집중 세션 보너스 +10XP.' },
+      { id: 'music-pack', name: '집중력 음원팩', desc: '몰입하는 데 도움 되는 음원 세트.', cost: 55, effect: '오늘 남은 루틴 보상 x1.2' },
+      { id: 'avatar-deco', name: '캐릭터 장신구', desc: '아바타의 장비 슬롯이 반짝입니다.', cost: 120, effect: '다음 레벨업 보상 골드 +50' }
+    ];
+
+    const randomEvents = [
+      { text: '길거리에서 모험가 길드원을 만났다! 함께하며 의욕이 상승한다.', xp: 40, gold: 25 },
+      { text: '예상치 못한 난관을 만났다. 하지만 끈기로 돌파했다!', xp: 55, gold: 10 },
+      { text: '동료의 칭찬을 받아 사기가 오른다.', xp: 35, gold: 35 },
+      { text: '비가 내려 휴식이 필요했다. 대신 마음이 단단해졌다.', xp: 20, gold: 15 },
+      { text: '숨겨진 보물 상자를 발견! 반짝이는 골드가 가득하다.', xp: 25, gold: 70 }
+    ];
+
+    const statusEl = {
+      level: document.getElementById('level'),
+      xp: document.getElementById('xp'),
+      gold: document.getElementById('gold'),
+      xpToNext: document.getElementById('xp-to-next'),
+      xpBar: document.getElementById('xp-bar'),
+      xpProgress: document.getElementById('xp-progress'),
+      boost: document.getElementById('daily-boost')
+    };
+
+    const containers = {
+      dailyList: document.getElementById('daily-list'),
+      dailyEmpty: document.getElementById('daily-empty'),
+      questList: document.getElementById('quest-list'),
+      shopList: document.getElementById('shop-list'),
+      eventLog: document.getElementById('event-log')
+    };
+
+    function xpForLevel(level) {
+      return 100 + (level - 1) * 40;
+    }
+
+    function saveState() {
+      const saveData = {
+        ...state,
+        completedDaily: Array.from(state.completedDaily),
+        completedQuest: Array.from(state.completedQuest),
+        inventory: Array.from(state.inventory)
+      };
+      localStorage.setItem('adventure-state', JSON.stringify(saveData));
+    }
+
+    function loadState() {
+      const data = localStorage.getItem('adventure-state');
+      if (!data) return;
+      try {
+        const parsed = JSON.parse(data);
+        state.level = parsed.level;
+        state.xp = parsed.xp;
+        state.gold = parsed.gold;
+        state.xpForNext = parsed.xpForNext;
+        state.dailyBoost = parsed.dailyBoost || 1;
+        state.completedDaily = new Set(parsed.completedDaily);
+        state.completedQuest = new Set(parsed.completedQuest);
+        state.inventory = new Set(parsed.inventory);
+      } catch (err) {
+        console.error('Failed to load state', err);
+      }
+    }
+
+    function resetState() {
+      localStorage.removeItem('adventure-state');
+      state.level = 1;
+      state.xp = 0;
+      state.gold = 0;
+      state.xpForNext = xpForLevel(1);
+      state.dailyBoost = 1;
+      state.completedDaily.clear();
+      state.completedQuest.clear();
+      state.inventory.clear();
+      containers.eventLog.innerHTML = '<div class="empty-state">첫 이벤트를 기다리고 있어요! 랜덤 모험을 시도해보세요.</div>';
+      renderAll();
+    }
+
+    function addLogEntry(message) {
+      const entry = document.createElement('div');
+      entry.className = 'event-entry';
+      entry.innerHTML = message;
+      const placeholder = containers.eventLog.querySelector('.empty-state');
+      if (placeholder) placeholder.remove();
+      containers.eventLog.prepend(entry);
+    }
+
+    function updateStats() {
+      statusEl.level.textContent = state.level;
+      statusEl.xp.textContent = state.xp;
+      statusEl.gold.textContent = state.gold;
+      statusEl.xpToNext.textContent = Math.max(state.xpForNext - state.xp, 0);
+      statusEl.xpProgress.textContent = `${state.xp} / ${state.xpForNext} EXP`;
+      statusEl.boost.textContent = `오늘의 기세 x${state.dailyBoost.toFixed(1)}`;
+      const percent = Math.min((state.xp / state.xpForNext) * 100, 100);
+      statusEl.xpBar.style.width = `${percent}%`;
+    }
+
+    function grantRewards({ xp, gold }, source) {
+      const finalXp = Math.round(xp * state.dailyBoost);
+      state.xp += finalXp;
+      state.gold += gold;
+      addLogEntry(`<strong>${source}</strong> 보상으로 경험치 ${finalXp}과(와) 골드 ${gold}를 획득했습니다!`);
+      checkLevelUp();
+      updateStats();
+      saveState();
+    }
+
+    function checkLevelUp() {
+      while (state.xp >= state.xpForNext) {
+        state.xp -= state.xpForNext;
+        state.level += 1;
+        state.xpForNext = xpForLevel(state.level);
+        const bonusGold = state.inventory.has('avatar-deco') ? 50 : 0;
+        state.gold += 40 + bonusGold;
+        addLogEntry(`<strong>레벨 업!</strong> ${state.level}레벨 달성! 보너스 골드 ${40 + bonusGold} 획득!`);
+      }
+    }
+
+    function renderDailies() {
+      containers.dailyList.innerHTML = '';
+      let remaining = 0;
+      dailyMissions.forEach(mission => {
+        const item = document.createElement('li');
+        const completed = state.completedDaily.has(mission.id);
+        if (!completed) remaining += 1;
+        item.classList.toggle('completed', completed);
+        item.innerHTML = `
+          <div>
+            <strong>${mission.title}</strong><br>
+            <span style="font-size:13px; color: var(--text-muted);">${mission.description}</span>
+          </div>
+          <div style="display:flex; flex-direction:column; align-items:flex-end; gap:6px;">
+            <span class="reward">+${mission.xp}XP / +${mission.gold}G</span>
+            <button ${completed ? 'disabled' : ''}>완료!</button>
+          </div>
+        `;
+        const button = item.querySelector('button');
+        button.addEventListener('click', () => {
+          if (state.completedDaily.has(mission.id)) return;
+          state.completedDaily.add(mission.id);
+          grantRewards(mission, '루틴 퀘스트');
+          renderDailies();
+        });
+        containers.dailyList.appendChild(item);
+      });
+      containers.dailyEmpty.hidden = remaining !== 0;
+    }
+
+    function renderQuests() {
+      containers.questList.innerHTML = '';
+      weeklyQuests.forEach(quest => {
+        const card = document.createElement('div');
+        card.className = 'shop-item';
+        const cleared = state.completedQuest.has(quest.id);
+        card.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px;">
+            <div>
+              <strong>${quest.title}</strong>
+              <p>${quest.detail}</p>
+            </div>
+            <span class="reward">+${quest.xp}XP / +${quest.gold}G</span>
+          </div>
+          <button ${cleared ? 'disabled' : ''}>${cleared ? '완료됨' : '클리어!'}</button>
+        `;
+        const button = card.querySelector('button');
+        button.addEventListener('click', () => {
+          if (state.completedQuest.has(quest.id)) return;
+          state.completedQuest.add(quest.id);
+          grantRewards(quest, '주간 미션');
+          renderQuests();
+        });
+        containers.questList.appendChild(card);
+      });
+    }
+
+    function renderShop() {
+      containers.shopList.innerHTML = '';
+      shopItems.forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'shop-item';
+        const owned = state.inventory.has(item.id);
+        card.innerHTML = `
+          <strong>${item.name}</strong>
+          <p>${item.desc}</p>
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="reward">${item.cost}G</span>
+            <button ${owned ? 'disabled' : ''}>${owned ? '보유 중' : '구매'}</button>
+          </div>
+        `;
+        const button = card.querySelector('button');
+        button.addEventListener('click', () => {
+          if (state.gold < item.cost || state.inventory.has(item.id)) return;
+          state.gold -= item.cost;
+          state.inventory.add(item.id);
+          addLogEntry(`<strong>${item.name}</strong>을(를) 구매했습니다. ${item.effect}`);
+          if (item.id === 'music-pack') {
+            state.dailyBoost = Math.min(state.dailyBoost * 1.2, 2.5);
+          }
+          saveState();
+          updateStats();
+          renderShop();
+        });
+        containers.shopList.appendChild(card);
+      });
+    }
+
+    function triggerRandomEvent() {
+      const event = randomEvents[Math.floor(Math.random() * randomEvents.length)];
+      grantRewards(event, '랜덤 이벤트');
+    }
+
+    function init() {
+      loadState();
+      state.xpForNext = xpForLevel(state.level);
+      updateStats();
+      renderDailies();
+      renderQuests();
+      renderShop();
+      document.getElementById('event-button').addEventListener('click', triggerRandomEvent);
+      document.getElementById('reset-button').addEventListener('click', resetState);
+      saveState();
+    }
+
+    function renderAll() {
+      state.xpForNext = xpForLevel(state.level);
+      updateStats();
+      renderDailies();
+      renderQuests();
+      renderShop();
+      saveState();
+    }
+
+    init();
+  </script>
+</body>
+
+</html>
